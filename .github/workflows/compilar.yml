@@ -1,0 +1,57 @@
+
+name: EnviarTV - Compilar y ZIP
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compilar EnviarTV
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Dar permisos a Gradle
+        run: chmod +x gradlew
+
+      - name: Compilar APK
+        run: ./gradlew assembleDebug
+
+      - name: Preparar ZIP
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/*.apk dist/
+          cd dist
+          zip -9 EnviarTV-APK.zip *.apk
+
+      - name: Guardar ZIP en GitHub
+        uses: actions/upload-artifact@v4
+        with:
+          name: EnviarTV-APK
+          path: dist/EnviarTV-APK.zip
+          retention-days: 30
+
+      - name: Guardar APK individual
+        uses: actions/upload-artifact@v4
+        with:
+          name: EnviarTV-APK-directo
+          path: dist/*.apk
+          retention-days: 30
